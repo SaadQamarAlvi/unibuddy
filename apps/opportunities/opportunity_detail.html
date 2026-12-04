@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-3"><a href="{% url 'opportunities:list' %}" class="small text-decoration-none">← Back to Internships & Jobs</a></div>
+<div class="ub-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex gap-2">
+      <span class="badge bg-primary-subtle text-primary">{{ opportunity.get_opportunity_type_display }}</span>
+      <span class="badge bg-secondary-subtle text-secondary">{{ opportunity.get_work_mode_display }}</span>
+    </div>
+    {% if can_manage %}
+      <form method="post" action="{% url 'opportunities:toggle' opportunity.pk %}" class="m-0">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-secondary btn-sm">
+          {% if opportunity.status == "OPEN" %}Close Listing{% else %}Reopen Listing{% endif %}
+        </button>
+      </form>
+    {% endif %}
+  </div>
+  <h1 class="h4 fw-bold mb-1">{{ opportunity.title }}</h1>
+  <p class="text-muted small mb-3">
+    <strong>{{ opportunity.organization_name }}</strong>
+    {% if opportunity.location_text %} • {{ opportunity.location_text }}{% endif %}
+    {% if opportunity.application_deadline %} • Deadline: {{ opportunity.application_deadline }}{% endif %}
+  </p>
+  {% if opportunity.eligibility_text %}<p class="small mb-3"><strong>Eligibility:</strong> {{ opportunity.eligibility_text }}</p>{% endif %}
+  <p class="mb-4" style="white-space: pre-line;">{{ opportunity.description }}</p>
+  {% if opportunity.application_url %}
+    <a href="{{ opportunity.application_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Apply Now</a>
+  {% endif %}
+</div>
+{% endblock %}

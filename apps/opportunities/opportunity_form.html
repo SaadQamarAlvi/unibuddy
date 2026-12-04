@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-3"><a href="{% url 'opportunities:list' %}" class="small text-decoration-none">← Back to Internships & Jobs</a></div>
+<div class="ub-card p-4" style="max-width: 760px;">
+  <h1 class="h4 fw-bold mb-3">{{ page_title }}</h1>
+  <form method="post">
+    {% csrf_token %}
+    <div class="row g-3">
+      <div class="col-12 col-md-6"><label class="form-label small fw-semibold">{{ form.opportunity_type.label }}</label>{{ form.opportunity_type }}</div>
+      <div class="col-12 col-md-6"><label class="form-label small fw-semibold">{{ form.work_mode.label }}</label>{{ form.work_mode }}</div>
+      <div class="col-12 col-md-6"><label class="form-label small fw-semibold">{{ form.title.label }}</label>{{ form.title }}</div>
+      <div class="col-12 col-md-6"><label class="form-label small fw-semibold">{{ form.organization_name.label }}</label>{{ form.organization_name }}</div>
+      <div class="col-12 col-md-6"><label class="form-label small fw-semibold">{{ form.location_text.label }}</label>{{ form.location_text }}</div>
+      <div class="col-12 col-md-6"><label class="form-label small fw-semibold">{{ form.department.label }}</label>{{ form.department }}</div>
+      <div class="col-12 col-md-6"><label class="form-label small fw-semibold">{{ form.eligibility_text.label }}</label>{{ form.eligibility_text }}</div>
+      <div class="col-12 col-md-6"><label class="form-label small fw-semibold">{{ form.application_deadline.label }}</label>{{ form.application_deadline }}</div>
+      <div class="col-12"><label class="form-label small fw-semibold">{{ form.application_url.label }}</label>{{ form.application_url }}</div>
+      <div class="col-12"><label class="form-label small fw-semibold">{{ form.description.label }}</label>{{ form.description }}</div>
+    </div>
+    <div class="d-flex justify-content-end gap-2 mt-4">
+      <a href="{% url 'opportunities:list' %}" class="btn btn-outline-secondary btn-sm">Cancel</a>
+      <button type="submit" class="btn btn-primary btn-sm">Publish Opportunity</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

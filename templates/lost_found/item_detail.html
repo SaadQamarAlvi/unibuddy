@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{% url 'lost_found:list' %}" class="small text-decoration-none">← Back to Lost & Found</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-8">
+    <div class="ub-card p-4">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge {% if item.item_type == 'LOST' %}bg-danger-subtle text-danger{% else %}bg-success-subtle text-success{% endif %}">
+            {{ item.get_item_type_display }}
+          </span>
+          <span class="badge {% if item.status == 'RESOLVED' %}bg-secondary-subtle text-secondary{% else %}bg-primary-subtle text-primary{% endif %}">
+            {{ item.get_status_display }}
+          </span>
+        </div>
+
+        {% if can_manage %}
+          <form method="post" action="{% url 'lost_found:toggle_resolved' item.pk %}" class="m-0">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-secondary btn-sm">
+              {% if item.status == "RESOLVED" %}Reopen as Active{% else %}Mark as Resolved{% endif %}
+            </button>
+          </form>
+        {% endif %}
+      </div>
+
+      <h1 class="h4 fw-bold mb-2">{{ item.title }}</h1>
+      <p class="text-muted small mb-3">
+        Posted by <strong>{{ item.author.get_display_name }}</strong> • {{ item.university.name }}
+        {% if item.department %} • {{ item.department.name }}{% endif %}
+      </p>
+
+      {% if item.image %}
+        <img
+          src="{{ item.image.url }}"
+          alt="{{ item.title }}"
+          class="img-fluid rounded-3 mb-4"
+          style="max-height: 360px; object-fit: cover;"
+        />
+      {% endif %}
+
+      <p class="mb-4" style="white-space: pre-line;">{{ item.description }}</p>
+
+      <div class="row g-2 small pt-3 border-top" style="border-color: var(--ub-border) !important;">
+        <div class="col-sm-6"><strong>Location:</strong> {{ item.location_text }}</div>
+        <div class="col-sm-6"><strong>Date:</strong> {{ item.event_date }}</div>
+        {% if item.category %}
+          <div class="col-sm-6"><strong>Category:</strong> {{ item.category.name }}</div>
+        {% endif %}
+        {% if item.resolved_at %}
+          <div class="col-sm-6"><strong>Resolved:</strong> {{ item.resolved_at|date:"M d, Y" }}</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-4">
+    <div class="ub-card p-4">
+      <h2 class="h6 fw-bold mb-1">Safe Campus Relay</h2>
+      <p class="text-muted small mb-3">
+        Send a message to coordinate pickup or share proof of ownership without exposing personal contact info.
+      </p>
+
+      {% if reply_to_claim %}
+        <div class="alert alert-info py-2 px-3 small d-flex align-items-center justify-content-between mb-2">
+          <span>Replying to <strong>{{ reply_to_claim.sender.get_display_name }}</strong></span>
+          <a href="{% url 'lost_found:detail' item.pk %}" class="small text-decoration-none">Cancel</a>
+        </div>
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+        {% if reply_to_claim %}
+          <input type="hidden" name="reply_to_claim_id" value="{{ reply_to_claim.pk }}" />
+        {% endif %}
+        {{ claim_form.message.label_tag }}
+        {{ claim_form.message }}
+        {% if claim_form.message.errors %}
+          <div class="text-danger small mt-1">{{ claim_form.message.errors }}</div>
+        {% endif %}
+        <button type="submit" class="btn btn-primary btn-sm w-100 mt-3">
+          {% if reply_to_claim %}Send Reply{% else %}Send Note{% endif %}
+        </button>
+      </form>
+
+      {% if claims %}
+        <hr class="my-4" />
+        <h3 class="h6 fw-bold mb-2">
+          {% if can_manage %}Messages ({{ claims|length }}){% else %}Your Conversation{% endif %}
+        </h3>
+        <div class="d-flex flex-column gap-2">
+          {% for c in claims %}
+            <div class="p-2 rounded-3 border small {% if c.parent_claim %}ms-3{% endif %}" style="border-color: var(--ub-border) !important;">
+              <div class="d-flex align-items-center justify-content-between gap-2">
+                <div>
+                  <span class="fw-semibold">{{ c.sender.get_display_name }}</span>
+                  {% if c.recipient %}
+                    <span class="text-muted">→ {{ c.recipient.get_display_name }}</span>
+                  {% endif %}
+                  <span class="text-muted fw-normal">• {{ c.created_at|timesince }} ago</span>
+                </div>
+                {% if can_manage and c.sender != user %}
+                  <a href="{% url 'lost_found:detail' item.pk %}?reply_to={{ c.pk }}" class="text-decoration-none small fw-semibold">
+                    Reply
+                  </a>
+                {% endif %}
+              </div>
+              <div class="mt-1">{{ c.message }}</div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

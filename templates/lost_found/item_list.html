@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+  <div>
+    <span class="ub-pill-badge d-inline-block mb-1">Campus Safety</span>
+    <h1 class="h4 fw-bold mb-0">Lost & Found</h1>
+    <p class="text-muted small mb-0">Browse lost or found campus items and coordinate safely in-app.</p>
+  </div>
+  <a href="{% url 'lost_found:create' %}" class="btn btn-primary btn-sm px-3">+ Report Item</a>
+</div>
+
+<div class="ub-card p-3 p-md-4 mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-12 col-md-4">
+      <label class="form-label small fw-medium mb-1">Search</label>
+      <input
+        type="search"
+        name="q"
+        value="{{ search_query }}"
+        class="form-control form-control-sm"
+        placeholder="Item name, building, details..."
+      />
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small fw-medium mb-1">Type</label>
+      <select name="type" class="form-select form-select-sm">
+        <option value="">All</option>
+        <option value="LOST" {% if selected_type == "LOST" %}selected{% endif %}>Lost</option>
+        <option value="FOUND" {% if selected_type == "FOUND" %}selected{% endif %}>Found</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small fw-medium mb-1">Status</label>
+      <select name="status" class="form-select form-select-sm">
+        <option value="ACTIVE" {% if selected_status == "ACTIVE" %}selected{% endif %}>Active</option>
+        <option value="RESOLVED" {% if selected_status == "RESOLVED" %}selected{% endif %}>Resolved</option>
+        <option value="ALL" {% if selected_status == "ALL" %}selected{% endif %}>All</option>
+      </select>
+    </div>
+    <div class="col-12 col-md-2">
+      <label class="form-label small fw-medium mb-1">Category</label>
+      <select name="category" class="form-select form-select-sm">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>
+            {{ cat.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-primary btn-sm w-100">Filter</button>
+      <a href="{% url 'lost_found:list' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+    </div>
+  </form>
+</div>
+
+{% if items %}
+  <div class="row g-3">
+    {% for item in items %}
+      <div class="col-12 col-md-6 col-xl-4">
+        <a href="{% url 'lost_found:detail' item.pk %}" class="text-decoration-none ub-card-link">
+          <div class="ub-card p-3 p-md-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+              {% if item.image %}
+                <img
+                  src="{{ item.image.url }}"
+                  alt="{{ item.title }}"
+                  class="w-100 rounded-3 mb-3"
+                  style="height: 170px; object-fit: cover;"
+                />
+              {% endif %}
+              <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                <span class="badge {% if item.item_type == 'LOST' %}bg-danger-subtle text-danger{% else %}bg-success-subtle text-success{% endif %}">
+                  {{ item.get_item_type_display }}
+                </span>
+                <span class="badge {% if item.status == 'RESOLVED' %}bg-secondary-subtle text-secondary{% else %}bg-primary-subtle text-primary{% endif %}">
+                  {{ item.get_status_display }}
+                </span>
+              </div>
+              <h2 class="h6 fw-bold mb-1">{{ item.title }}</h2>
+              <p class="text-muted small mb-2">{{ item.description|truncatewords:22 }}</p>
+            </div>
+            <div class="small text-muted pt-2 border-top" style="border-color: var(--ub-border) !important;">
+              <div><strong>Location:</strong> {{ item.location_text }}</div>
+              <div><strong>Date:</strong> {{ item.event_date }} • {{ item.author.get_display_name }}</div>
+            </div>
+          </div>
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="ub-empty-state">
+    <h2 class="h6 fw-bold mb-1">No Lost & Found items match</h2>
+    <p class="text-muted small mb-3">Try clearing your filters or report a lost or found item on campus.</p>
+    <a href="{% url 'lost_found:create' %}" class="btn btn-primary btn-sm">+ Report Item</a>
+  </div>
+{% endif %}
+{% endblock %}

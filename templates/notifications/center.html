@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1">Notifications & Preferences</h1>
+    <p class="text-muted small mb-0">Unread alerts: <strong>{{ unread_count }}</strong></p>
+  </div>
+  {% if unread_count %}
+    <form method="post" action="{% url 'notifications:mark_all_read' %}" class="m-0">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-outline-primary btn-sm">Mark all as read</button>
+    </form>
+  {% endif %}
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-7">
+    <div class="ub-card p-3 p-md-4">
+      <h2 class="h6 fw-bold mb-3">Recent Alerts</h2>
+      {% if notifications %}
+        <div class="list-group list-group-flush">
+          {% for n in notifications %}
+            <div class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2 {% if not n.is_read %}fw-semibold{% endif %}">
+              <div>
+                <div>{{ n.title }}</div>
+                {% if n.message %}<div class="small text-muted fw-normal">{{ n.message }}</div>{% endif %}
+                <div class="small text-muted fw-normal">{{ n.created_at|timesince }} ago</div>
+              </div>
+              <form method="post" action="{% url 'notifications:mark_read' n.pk %}" class="m-0">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-secondary btn-sm">Open</button>
+              </form>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted small mb-0">No notifications yet.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="ub-card p-3 p-md-4">
+      <h2 class="h6 fw-bold mb-3">Preferences</h2>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">{{ form.email_frequency.label }}</label>
+          {{ form.email_frequency }}
+        </div>
+        <div class="form-check mb-2">{{ form.notify_lost_found }} <label class="form-check-label small">{{ form.notify_lost_found.label }}</label></div>
+        <div class="form-check mb-2">{{ form.notify_academics }} <label class="form-check-label small">{{ form.notify_academics.label }}</label></div>
+        <div class="form-check mb-2">{{ form.notify_events }} <label class="form-check-label small">{{ form.notify_events.label }}</label></div>
+        <div class="form-check mb-3">{{ form.notify_opportunities }} <label class="form-check-label small">{{ form.notify_opportunities.label }}</label></div>
+        <button type="submit" class="btn btn-primary btn-sm w-100">Save Preferences</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

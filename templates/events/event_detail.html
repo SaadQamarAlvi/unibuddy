@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-3"><a href="{% url 'events:list' %}" class="small text-decoration-none">← Back to Events & News</a></div>
+<div class="ub-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <span class="badge bg-primary-subtle text-primary">{{ event.get_kind_display }}</span>
+    {% if can_manage %}
+      <form method="post" action="{% url 'events:archive' event.pk %}" class="m-0">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-secondary btn-sm">
+          {% if event.status == "ARCHIVED" %}Restore{% else %}Archive{% endif %}
+        </button>
+      </form>
+    {% endif %}
+  </div>
+  <h1 class="h4 fw-bold mb-2">{{ event.title }}</h1>
+  <p class="text-muted small mb-3">
+    By <strong>{{ event.author.get_display_name }}</strong>
+    {% if event.event_date %} • {{ event.event_date }}{% endif %}
+    {% if event.start_time %} • {{ event.start_time }}{% endif %}
+    {% if event.venue %} • {{ event.venue }}{% endif %}
+  </p>
+  <p class="mb-4" style="white-space: pre-line;">{{ event.summary }}</p>
+  {% if event.registration_url %}
+    <a href="{{ event.registration_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Registration / Link</a>
+  {% endif %}
+</div>
+{% endblock %}

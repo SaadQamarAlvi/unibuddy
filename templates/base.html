@@ -1,0 +1,327 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ page_title|default:"UniBuddy" }} | UniBuddy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+    crossorigin="anonymous"
+  />
+  <link rel="stylesheet" href="{% static 'css/custom.css' %}" />
+  <style>
+    :root,
+    [data-bs-theme="light"] {
+      --ub-bg: #f6f8fc;
+      --ub-surface: #ffffff;
+      --ub-surface-2: #f8fafc;
+      --ub-text: #0f172a;
+      --ub-muted: #64748b;
+      --ub-border: #e2e8f0;
+      --ub-primary: #4f46e5;
+      --ub-primary-hover: #4338ca;
+      --ub-primary-soft: rgba(79, 70, 229, 0.1);
+      --ub-hover: #f1f5f9;
+      --ub-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.08);
+    }
+
+    [data-bs-theme="dark"] {
+      --ub-bg: #090d16;
+      --ub-surface: #111827;
+      --ub-surface-2: #161f33;
+      --ub-text: #f8fafc;
+      --ub-muted: #94a3b8;
+      --ub-border: rgba(148, 163, 184, 0.14);
+      --ub-primary: #6366f1;
+      --ub-primary-hover: #818cf8;
+      --ub-primary-soft: rgba(99, 102, 241, 0.16);
+      --ub-hover: rgba(99, 102, 241, 0.12);
+      --ub-shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.55);
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background-color: var(--ub-bg) !important;
+      color: var(--ub-text) !important;
+      letter-spacing: -0.01em;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    h1, h2, h3, h4, h5, h6, .ub-brand-text {
+      font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    .ub-topbar {
+      background-color: var(--ub-surface) !important;
+      border-bottom: 1px solid var(--ub-border) !important;
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 1020;
+    }
+
+    .ub-brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+      box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.45);
+    }
+
+    .ub-brand-text,
+    .ub-sidebar .nav-link,
+    .offcanvas-body .nav-link,
+    .ub-card-link {
+      color: var(--ub-text) !important;
+    }
+
+    .ub-sidebar,
+    .offcanvas {
+      background-color: var(--ub-surface) !important;
+      border-right: 1px solid var(--ub-border) !important;
+      min-height: calc(100vh - 58px);
+    }
+
+    .ub-sidebar .nav-link,
+    .offcanvas-body .nav-link {
+      border-radius: 10px;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .ub-sidebar .nav-link:hover,
+    .offcanvas-body .nav-link:hover {
+      background-color: var(--ub-hover) !important;
+    }
+
+    .ub-card,
+    .ub-empty-state {
+      background-color: var(--ub-surface) !important;
+      color: var(--ub-text) !important;
+      border: 1px solid var(--ub-border) !important;
+      border-radius: 16px;
+      box-shadow: var(--ub-shadow);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .ub-card-link:hover .ub-card {
+      transform: translateY(-3px);
+      border-color: var(--ub-primary) !important;
+    }
+
+    .ub-pill-badge {
+      background-color: var(--ub-primary-soft) !important;
+      color: var(--ub-primary-hover) !important;
+      font-weight: 600;
+      border-radius: 999px;
+      padding: 0.32rem 0.68rem;
+      font-size: 0.75rem;
+    }
+
+    .btn-primary {
+      background-color: var(--ub-primary) !important;
+      border-color: var(--ub-primary) !important;
+      font-weight: 500;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--ub-primary-hover) !important;
+      border-color: var(--ub-primary-hover) !important;
+    }
+
+    .form-control,
+    .form-select {
+      background-color: var(--ub-surface-2) !important;
+      color: var(--ub-text) !important;
+      border-color: var(--ub-border) !important;
+      border-radius: 10px;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+      border-color: var(--ub-primary) !important;
+      box-shadow: 0 0 0 0.2rem var(--ub-primary-soft) !important;
+    }
+
+    [data-bs-theme="dark"] .text-muted {
+      color: var(--ub-muted) !important;
+    }
+  </style>
+</head>
+<body>
+  <header class="ub-topbar py-2 px-3">
+    <div class="container-fluid d-flex align-items-center justify-content-between gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <button
+          class="btn btn-outline-secondary btn-sm d-lg-none"
+          type="button"
+          data-bs-toggle="offcanvas"
+          data-bs-target="#mobileSidebar"
+          aria-controls="mobileSidebar"
+          aria-label="Open navigation"
+        >
+          Menu
+        </button>
+        <a href="{% url 'core:dashboard' %}" class="text-decoration-none d-flex align-items-center gap-2">
+          <span class="ub-brand-badge">UB</span>
+          <span class="fw-bold ub-brand-text fs-6">UniBuddy</span>
+        </a>
+      </div>
+
+      <form
+        action="{% url 'core:dashboard' %}"
+        method="get"
+        class="d-none d-md-flex flex-grow-1 mx-3"
+        style="max-width: 440px;"
+      >
+        <input
+          type="search"
+          name="q"
+          value="{{ search_query|default:'' }}"
+          class="form-control form-control-sm"
+          placeholder="Search lost items, notes, events, jobs..."
+          aria-label="Global search"
+        />
+        <button class="btn btn-primary btn-sm ms-2 px-3" type="submit">Search</button>
+      </form>
+
+      <div class="d-flex align-items-center gap-2">
+        <button
+          type="button"
+          id="ubThemeToggle"
+          class="btn btn-outline-secondary btn-sm"
+          onclick="window.ubToggleTheme && window.ubToggleTheme()"
+        >
+          <span id="ubThemeLabel">Dark</span>
+        </button>
+
+        <a href="{% url 'core:section_placeholder' 'lost-found' %}" class="btn btn-primary btn-sm d-none d-sm-inline-flex align-items-center gap-1">
+          + Post {% if not user.is_authenticated %}<span>🔒</span>{% endif %}
+        </a>
+
+        <a href="{% url 'core:section_placeholder' 'notifications' %}" class="btn btn-outline-secondary btn-sm d-none d-sm-inline-flex align-items-center gap-1">
+          Alerts {% if not user.is_authenticated %}<span>🔒</span>{% endif %}
+        </a>
+
+        {% if user.is_authenticated %}
+          <a href="{% url 'accounts:profile_settings' %}" class="btn btn-outline-secondary btn-sm">
+            {{ user.get_display_name }}
+          </a>
+          <form method="post" action="{% url 'account_logout' %}" class="d-inline m-0">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger btn-sm">Sign out</button>
+          </form>
+        {% else %}
+          <a href="{% url 'account_login' %}" class="btn btn-outline-primary btn-sm">Log In</a>
+          <a href="{% url 'account_signup' %}" class="btn btn-primary btn-sm">Sign Up</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileSidebar">
+    <div class="offcanvas-header border-bottom">
+      <h6 class="offcanvas-title fw-bold">UniBuddy Sections</h6>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+      <nav class="nav flex-column gap-1">
+        <a class="nav-link" href="{% url 'core:dashboard' %}">Dashboard</a>
+        <a class="nav-link" href="{% url 'core:section_placeholder' 'lost-found' %}">Lost & Found {% if not user.is_authenticated %}🔒{% endif %}</a>
+        <a class="nav-link" href="{% url 'core:section_placeholder' 'study-materials' %}">Study Materials & Past Papers {% if not user.is_authenticated %}🔒{% endif %}</a>
+        <a class="nav-link" href="{% url 'core:section_placeholder' 'events-news' %}">University Events & News {% if not user.is_authenticated %}🔒{% endif %}</a>
+        <a class="nav-link" href="{% url 'core:section_placeholder' 'internships-jobs' %}">Internships & Jobs {% if not user.is_authenticated %}🔒{% endif %}</a>
+        <a class="nav-link" href="{% url 'core:section_placeholder' 'notifications' %}">Notifications {% if not user.is_authenticated %}🔒{% endif %}</a>
+        <a class="nav-link" href="{% url 'core:section_placeholder' 'entry-test-papers' %}">Entry Test Papers {% if not user.is_authenticated %}🔒{% endif %}</a>
+        <hr />
+        <a class="nav-link" href="{% url 'accounts:profile_settings' %}">Profile & Settings {% if not user.is_authenticated %}🔒{% endif %}</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="container-fluid">
+    <div class="row">
+      <aside class="col-lg-2 d-none d-lg-block ub-sidebar py-3 px-2">
+        <nav class="nav flex-column gap-1">
+          <a class="nav-link" href="{% url 'core:dashboard' %}">Dashboard</a>
+          <div class="text-uppercase text-muted fw-semibold px-3 mt-3 mb-1" style="font-size: 0.7rem; letter-spacing: 0.06em;">
+            Sections
+          </div>
+          <a class="nav-link" href="{% url 'core:section_placeholder' 'lost-found' %}">Lost & Found {% if not user.is_authenticated %}🔒{% endif %}</a>
+          <a class="nav-link" href="{% url 'core:section_placeholder' 'study-materials' %}">Study Materials & Past Papers {% if not user.is_authenticated %}🔒{% endif %}</a>
+          <a class="nav-link" href="{% url 'core:section_placeholder' 'events-news' %}">University Events & News {% if not user.is_authenticated %}🔒{% endif %}</a>
+          <a class="nav-link" href="{% url 'core:section_placeholder' 'internships-jobs' %}">Internships & Jobs {% if not user.is_authenticated %}🔒{% endif %}</a>
+          <a class="nav-link" href="{% url 'core:section_placeholder' 'notifications' %}">Notifications {% if not user.is_authenticated %}🔒{% endif %}</a>
+          <a class="nav-link" href="{% url 'core:section_placeholder' 'entry-test-papers' %}">Entry Test Papers {% if not user.is_authenticated %}🔒{% endif %}</a>
+          <hr class="my-2" />
+          <a class="nav-link" href="{% url 'accounts:profile_settings' %}">Profile & Settings {% if not user.is_authenticated %}🔒{% endif %}</a>
+        </nav>
+      </aside>
+
+      <main class="col-lg-10 py-4 px-3 px-md-4">
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show ub-auto-dismiss" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+        {% block public_content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"
+  ></script>
+  <script>
+    (function () {
+      function setTheme(theme) {
+        var mode = theme === "dark" ? "dark" : "light";
+        document.documentElement.setAttribute("data-bs-theme", mode);
+        try {
+          localStorage.setItem("ub-theme", mode);
+        } catch (e) {}
+        var label = document.getElementById("ubThemeLabel");
+        if (label) {
+          label.textContent = mode === "dark" ? "Light" : "Dark";
+        }
+      }
+
+      window.ubToggleTheme = function () {
+        var current = document.documentElement.getAttribute("data-bs-theme") || "light";
+        setTheme(current === "dark" ? "light" : "dark");
+      };
+
+      var saved = null;
+      try {
+        saved = localStorage.getItem("ub-theme");
+      } catch (e) {}
+      setTheme(saved === "dark" ? "dark" : "light");
+    })();
+  </script>
+</body>
+</html>

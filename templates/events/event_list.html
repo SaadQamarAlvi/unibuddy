@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1">University Events & News</h1>
+    <p class="text-muted small mb-0">Campus seminars, society meetups, and student announcements.</p>
+  </div>
+  <a href="{% url 'events:create' %}" class="btn btn-primary btn-sm">+ Post Event / News</a>
+</div>
+
+<div class="ub-card p-3 mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-12 col-md-6">
+      <label class="form-label small mb-1">Search</label>
+      <input type="text" name="q" value="{{ search_query }}" class="form-control form-control-sm" placeholder="Title, venue, announcement..." />
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label small mb-1">Type</label>
+      <select name="kind" class="form-select form-select-sm">
+        <option value="">All</option>
+        {% for val, label in kind_choices %}
+          <option value="{{ val }}" {% if selected_kind == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-3 d-flex gap-1">
+      <button type="submit" class="btn btn-primary btn-sm w-100">Filter</button>
+      <a href="{% url 'events:list' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+    </div>
+  </form>
+</div>
+
+{% if events %}
+  <div class="row g-3">
+    {% for ev in events %}
+      <div class="col-12 col-md-6">
+        <div class="ub-card p-4 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+              <span class="badge bg-primary-subtle text-primary">{{ ev.get_kind_display }}</span>
+              {% if ev.event_date %}<span class="text-muted small">{{ ev.event_date }}</span>{% endif %}
+            </div>
+            <h2 class="h6 fw-bold mb-1"><a href="{% url 'events:detail' ev.pk %}" class="text-decoration-none">{{ ev.title }}</a></h2>
+            {% if ev.venue %}<p class="text-muted small mb-2">Venue: {{ ev.venue }}</p>{% endif %}
+            <p class="small text-muted mb-3">{{ ev.summary|truncatewords:24 }}</p>
+          </div>
+          <div class="d-flex justify-content-between pt-2 border-top small" style="border-color: var(--ub-border) !important;">
+            <span class="text-muted">{{ ev.author.get_display_name }}</span>
+            <a href="{% url 'events:detail' ev.pk %}" class="fw-semibold text-decoration-none">Details →</a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="ub-card p-5 text-center">
+    <h2 class="h6 fw-bold mb-1">No events or news yet</h2>
+    <p class="text-muted small mb-3">Share an upcoming seminar, meetup, or campus notice.</p>
+    <a href="{% url 'events:create' %}" class="btn btn-primary btn-sm">+ Post Event / News</a>
+  </div>
+{% endif %}
+{% endblock %}

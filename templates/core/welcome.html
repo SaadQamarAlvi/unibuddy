@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load socialaccount %}
+
+{% block public_content %}
+<div class="container" style="max-width: 960px;">
+  <div class="ub-card p-4 p-md-5 mb-4">
+    <span class="badge bg-primary-subtle text-primary mb-2">Student-Powered Campus Platform</span>
+    <h1 class="fw-bold mb-3">Everything Your University Shares—Organized in One Place</h1>
+    <p class="text-muted fs-6 mb-4" style="max-width: 680px;">
+      Stop losing lost-and-found alerts, lecture notes, past papers, campus events, and internships
+      inside endless WhatsApp chats. UniBuddy keeps student life searchable, fast, and free.
+    </p>
+
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      {% if google_oauth_configured %}
+        <a href="{% provider_login_url 'google' %}" class="btn btn-primary">
+          Continue with Google
+        </a>
+      {% else %}
+        <a href="{% url 'account_login' %}" class="btn btn-primary">
+          Sign In to Get Started
+        </a>
+      {% endif %}
+      <a href="{% url 'account_login' %}" class="btn btn-outline-secondary">
+        Email Login
+      </a>
+    </div>
+
+    {% if not google_oauth_configured %}
+      <div class="alert alert-warning py-2 px-3 small mb-0">
+        <strong>Google OAuth Setup Pending:</strong> Add <code>GOOGLE_CLIENT_ID</code> and
+        <code>GOOGLE_CLIENT_SECRET</code> in your <code>.env</code> file to enable one-click Google login.
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="row g-3">
+    {% for sec in unibuddy_sections %}
+      <div class="col-12 col-sm-6 col-lg-4">
+        <div class="ub-card p-3 h-100">
+          <span class="badge bg-light text-dark border mb-2">{{ sec.badge }}</span>
+          <h2 class="h6 fw-bold mb-1">{{ sec.title }}</h2>
+          <p class="text-muted small mb-0">{{ sec.subtitle }}</p>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

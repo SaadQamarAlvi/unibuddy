@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="ub-card p-4 text-center">
+  <span class="badge bg-primary-subtle text-primary mb-2">{{ target_phase }}</span>
+  <h1 class="h5 fw-bold mb-2">{{ section_title }}</h1>
+  <p class="text-muted small mx-auto mb-3" style="max-width: 520px;">
+    This section is part of our step-by-step build roadmap. We will implement full database models,
+    filters, forms, and moderation for <strong>{{ section_title }}</strong> in {{ target_phase }}.
+  </p>
+  <a href="{% url 'core:dashboard' %}" class="btn btn-primary btn-sm">Back to Dashboard</a>
+</div>
+{% endblock %}

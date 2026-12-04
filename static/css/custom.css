@@ -1,0 +1,103 @@
+:root,
+[data-bs-theme="light"] {
+  --ub-primary: #1d4ed8;
+  --ub-primary-dark: #1e40af;
+  --ub-surface: #ffffff;
+  --ub-bg: #f4f6fb;
+  --ub-text: #0f172a;
+  --ub-muted: #64748b;
+  --ub-border: #e2e8f0;
+  --ub-nav-hover: #eff6ff;
+}
+
+[data-bs-theme="dark"] {
+  --ub-primary: #3b82f6;
+  --ub-primary-dark: #93c5fd;
+  --ub-surface: #111827;
+  --ub-bg: #0b1120;
+  --ub-text: #f8fafc;
+  --ub-muted: #94a3b8;
+  --ub-border: #1f2937;
+  --ub-nav-hover: #1e293b;
+}
+
+html,
+body {
+  background-color: var(--ub-bg) !important;
+  color: var(--ub-text) !important;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.ub-topbar {
+  background-color: var(--ub-surface) !important;
+  border-bottom: 1px solid var(--ub-border);
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+
+.ub-brand-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--ub-primary);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.ub-brand-text {
+  color: var(--ub-text);
+}
+
+.ub-sidebar,
+.offcanvas {
+  background-color: var(--ub-surface) !important;
+  border-right: 1px solid var(--ub-border);
+  min-height: calc(100vh - 58px);
+}
+
+.ub-sidebar .nav-link,
+.offcanvas-body .nav-link {
+  color: var(--ub-text) !important;
+  border-radius: 8px;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.ub-sidebar .nav-link:hover,
+.ub-sidebar .nav-link.active,
+.offcanvas-body .nav-link:hover {
+  background-color: var(--ub-nav-hover) !important;
+  color: var(--ub-primary-dark) !important;
+}
+
+.ub-card {
+  background-color: var(--ub-surface) !important;
+  color: var(--ub-text) !important;
+  border: 1px solid var(--ub-border);
+  border-radius: 12px;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.ub-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+}
+
+.ub-card-link {
+  color: var(--ub-text);
+}
+
+.ub-empty-state {
+  background-color: var(--ub-surface) !important;
+  color: var(--ub-text) !important;
+  border: 1px dashed var(--ub-border);
+  border-radius: 12px;
+  padding: 2rem 1.25rem;
+  text-align: center;
+}

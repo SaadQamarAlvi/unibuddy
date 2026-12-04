@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-3"><a href="{% url 'events:list' %}" class="small text-decoration-none">← Back to Events & News</a></div>
+<div class="ub-card p-4" style="max-width: 760px;">
+  <h1 class="h4 fw-bold mb-3">{{ page_title }}</h1>
+  <form method="post">
+    {% csrf_token %}
+    <div class="row g-3">
+      <div class="col-12 col-md-6"><label class="form-label small fw-semibold">{{ form.kind.label }}</label>{{ form.kind }}</div>
+      <div class="col-12 col-md-6"><label class="form-label small fw-semibold">{{ form.title.label }}</label>{{ form.title }}</div>
+      <div class="col-12 col-md-4"><label class="form-label small fw-semibold">{{ form.venue.label }}</label>{{ form.venue }}</div>
+      <div class="col-12 col-md-4"><label class="form-label small fw-semibold">{{ form.event_date.label }}</label>{{ form.event_date }}</div>
+      <div class="col-12 col-md-4"><label class="form-label small fw-semibold">{{ form.start_time.label }}</label>{{ form.start_time }}</div>
+      <div class="col-12 col-md-6"><label class="form-label small fw-semibold">{{ form.category.label }}</label>{{ form.category }}</div>
+      <div class="col-12 col-md-6"><label class="form-label small fw-semibold">{{ form.department.label }}</label>{{ form.department }}</div>
+      <div class="col-12"><label class="form-label small fw-semibold">{{ form.registration_url.label }}</label>{{ form.registration_url }}</div>
+      <div class="col-12"><label class="form-label small fw-semibold">{{ form.summary.label }}</label>{{ form.summary }}</div>
+      <div class="col-12 form-check ms-2">{{ form.is_official_or_society }} <label class="form-check-label small">{{ form.is_official_or_society.label }}</label></div>
+    </div>
+    <div class="d-flex justify-content-end gap-2 mt-4">
+      <a href="{% url 'events:list' %}" class="btn btn-outline-secondary btn-sm">Cancel</a>
+      <button type="submit" class="btn btn-primary btn-sm">Publish</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

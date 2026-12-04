@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1">{{ section_heading }}</h1>
+    <p class="text-muted small mb-0">{{ section_subtitle }}</p>
+  </div>
+  <a href="{% url create_url_name %}" class="btn btn-primary btn-sm">+ Upload Resource</a>
+</div>
+
+<div class="ub-card p-3 mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-12 col-md-4">
+      <label class="form-label small mb-1">Search</label>
+      <input
+        type="text"
+        name="q"
+        value="{{ search_query }}"
+        class="form-control form-control-sm"
+        placeholder="Title, subject, degree, test name..."
+      />
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small mb-1">Type</label>
+      <select name="type" class="form-select form-select-sm">
+        <option value="">All Types</option>
+        {% for val, label in resource_types %}
+          <option value="{{ val }}" {% if selected_type == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% if current_scope == "COURSE_STUDY" %}
+      <div class="col-6 col-md-2">
+        <label class="form-label small mb-1">Semester</label>
+        <input
+          type="number"
+          name="semester"
+          min="1"
+          max="12"
+          value="{{ selected_semester }}"
+          class="form-control form-control-sm"
+          placeholder="1–8"
+        />
+      </div>
+    {% else %}
+      <div class="col-6 col-md-2">
+        <label class="form-label small mb-1">Year</label>
+        <input
+          type="number"
+          name="year"
+          min="1990"
+          max="2035"
+          value="{{ selected_year }}"
+          class="form-control form-control-sm"
+          placeholder="2025"
+        />
+      </div>
+    {% endif %}
+    <div class="col-6 col-md-2">
+      <label class="form-label small mb-1">Category</label>
+      <select name="category" class="form-select form-select-sm">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2 d-flex gap-1">
+      <button type="submit" class="btn btn-primary btn-sm w-100">Filter</button>
+      <a href="{% url request.resolver_match.view_name %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+    </div>
+  </form>
+</div>
+
+{% if resources %}
+  <div class="row g-3">
+    {% for r in resources %}
+      <div class="col-12 col-md-6">
+        <div class="ub-card p-4 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+              <span class="badge bg-primary-subtle text-primary">{{ r.get_resource_type_display }}</span>
+              {% if r.resource_year %}
+                <span class="text-muted small">{{ r.resource_year }}</span>
+              {% endif %}
+            </div>
+            <h2 class="h6 fw-bold mb-1">
+              <a href="{% url 'academics:detail' r.pk %}" class="text-decoration-none">{{ r.title }}</a>
+            </h2>
+            <p class="text-muted small mb-2">
+              {% if r.scope == "COURSE_STUDY" %}
+                {% if r.degree_program %}{{ r.degree_program }}{% endif %}
+                {% if r.semester %} • Sem {{ r.semester }}{% endif %}
+                {% if r.subject_name %} • {{ r.subject_name }}{% endif %}
+              {% else %}
+                {% if r.target_university_name %}{{ r.target_university_name }}{% endif %}
+                {% if r.test_name %} • {{ r.test_name }}{% endif %}
+                {% if r.program_name %} • {{ r.program_name }}{% endif %}
+              {% endif %}
+            </p>
+            {% if r.description %}
+              <p class="small text-muted mb-3">{{ r.description|truncatewords:24 }}</p>
+            {% endif %}
+          </div>
+
+          <div class="d-flex align-items-center justify-content-between pt-2 border-top small" style="border-color: var(--ub-border) !important;">
+            <span class="text-muted">By <strong>{{ r.author.get_display_name }}</strong> • {{ r.created_at|timesince }} ago</span>
+            <a href="{% url 'academics:detail' r.pk %}" class="fw-semibold text-decoration-none">View →</a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="ub-card p-5 text-center">
+    <h2 class="h6 fw-bold mb-1">No resources found yet</h2>
+    <p class="text-muted small mb-3">Try clearing your filters or upload the first resource for this section.</p>
+    <a href="{% url create_url_name %}" class="btn btn-primary btn-sm">+ Upload Resource</a>
+  </div>
+{% endif %}
+{% endblock %}
