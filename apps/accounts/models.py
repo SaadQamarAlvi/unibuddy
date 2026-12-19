@@ -1,5 +1,11 @@
+import hashlib
+import secrets
+from datetime import timedelta
+
+from django.conf import settings
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
+from django.utils import timezone
 
 
 class UserManager(BaseUserManager):
@@ -46,6 +52,9 @@ class User(AbstractUser):
     username = None
     email = models.EmailField(unique=True)
     full_name = models.CharField(max_length=150, blank=True)
+    phone_number = models.CharField(max_length=20, blank=True, db_index=True)
+    is_phone_verified = models.BooleanField(default=False)
+    phone_verified_at = models.DateTimeField(null=True, blank=True)
     university = models.ForeignKey(
         "core.University",
         on_delete=models.SET_NULL,
@@ -86,3 +95,58 @@ class User(AbstractUser):
 
     def __str__(self):
         return f"{self.get_display_name()} ({self.get_role_display()})"
+
+
+class PhoneOTP(models.Model):
+    MAX_ATTEMPTS = 5
+    TTL_MINUTES = 5
+    RESEND_COOLDOWN_SECONDS = 60
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="phone_otps",
+    )
+    phone_number = models.CharField(max_length=20, db_index=True)
+    code_hash = models.CharField(max_length=64)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    is_used = models.BooleanField(default=False)
+    expires_at = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    @staticmethod
+    def hash_code(code: str) -> str:
+        salted = f"{settings.SECRET_KEY}:{code}".encode("utf-8")
+        return hashlib.sha256(salted).hexdigest()
+
+    @classmethod
+    def issue_for_user(cls, user, phone_number: str):
+        now = timezone.now()
+        code = f"{secrets.randbelow(1_000_000):06d}"
+        cls.objects.filter(user=user, is_used=False).update(is_used=True)
+        otp = cls.objects.create(
+            user=user,
+            phone_number=phone_number,
+            code_hash=cls.hash_code(code),
+            expires_at=now + timedelta(minutes=cls.TTL_MINUTES),
+        )
+        return otp, code
+
+    @property
+    def is_expired(self) -> bool:
+        return timezone.now() >= self.expires_at
+
+    def verify_code(self, code: str) -> bool:
+        if self.is_used or self.is_expired or self.attempts >= self.MAX_ATTEMPTS:
+            return False
+        self.attempts += 1
+        matched = secrets.compare_digest(self.code_hash, self.hash_code(code))
+        if matched:
+            self.is_used = True
+            self.save(update_fields=["attempts", "is_used"])
+            return True
+        self.save(update_fields=["attempts"])
+        return False
