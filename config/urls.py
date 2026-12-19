@@ -12,6 +12,7 @@ urlpatterns = [
     path("events/", include("apps.events.urls", namespace="events")),
     path("opportunities/", include("apps.opportunities.urls", namespace="opportunities")),
     path("notifications/", include("apps.notifications.urls", namespace="notifications")),
+    path("moderation/", include("apps.moderation.urls", namespace="moderation")),
     path("", include("apps.core.urls", namespace="core")),
 ]
 

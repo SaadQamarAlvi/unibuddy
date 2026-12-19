@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1">Custom Admin & Moderation Dashboard</h1>
+    <p class="text-muted small mb-0">Role-gated management panel (complementing Django Admin).</p>
+  </div>
+  <a href="/admin/" class="btn btn-outline-secondary btn-sm">Open Django Admin</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="ub-card p-3">
+      <div class="text-muted small">Total Users</div>
+      <div class="h4 fw-bold mb-0">{{ stats.total_users }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="ub-card p-3">
+      <div class="text-muted small">Active Users</div>
+      <div class="h4 fw-bold mb-0">{{ stats.active_users }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="ub-card p-3">
+      <div class="text-muted small">Email Verified</div>
+      <div class="h4 fw-bold mb-0">
+        {% if stats.verified_emails is not None %}{{ stats.verified_emails }}{% else %}—{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="ub-card p-3">
+      <div class="text-muted small">Phone OTP Verified</div>
+      <div class="h4 fw-bold mb-0">{{ stats.verified_phones }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="ub-card p-3 mb-4">
+  <div class="fw-semibold small mb-2">Content Overview</div>
+  <div class="d-flex flex-wrap gap-2">
+    {% for label, count in content_counts.items %}
+      <span class="badge bg-light text-dark border">
+        {{ label }}: <strong>{% if count is not None %}{{ count }}{% else %}N/A{% endif %}</strong>
+      </span>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="ub-card p-4">
+  <form method="get" class="row g-2 mb-3">
+    <div class="col-12 col-md-6">
+      <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Search by email or name...">
+    </div>
+    <div class="col-6 col-md-4">
+      <select name="role" class="form-select form-select-sm">
+        <option value="">All roles</option>
+        {% for val, label in role_choices %}
+          <option value="{{ val }}" {% if role_filter == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2 d-grid">
+      <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Role</th>
+          <th>OTP</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+          <tr>
+            <td>
+              <div class="fw-medium">{{ u.get_display_name }}</div>
+              <div class="text-muted small">{{ u.email }}</div>
+            </td>
+            <td>
+              {% if role_choices and request.user.is_staff or request.user.is_superuser %}
+                <form method="post" action="{% url 'moderation:update_user_role' u.pk %}" class="d-flex gap-1">
+                  {% csrf_token %}
+                  <select name="role" class="form-select form-select-sm" style="width: auto;">
+                    {% for val, label in role_choices %}
+                      <option value="{{ val }}" {% if u.role == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                  </select>
+                  <button type="submit" class="btn btn-outline-secondary btn-sm">Save</button>
+                </form>
+              {% else %}
+                <span class="badge bg-secondary">{{ u.role }}</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if u.is_phone_verified %}
+                <span class="badge bg-success">Verified</span>
+              {% else %}
+                <span class="badge bg-light text-dark border">No</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if u.is_active %}
+                <span class="badge bg-primary">Active</span>
+              {% else %}
+                <span class="badge bg-danger">Suspended</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              {% if u.pk != request.user.pk %}
+                <form method="post" action="{% url 'moderation:toggle_user_active' u.pk %}" class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm {% if u.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                    {% if u.is_active %}Suspend{% else %}Activate{% endif %}
+                  </button>
+                </form>
+              {% else %}
+                <span class="text-muted small">Current user</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="5" class="text-center text-muted py-3">No users match your filter.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
