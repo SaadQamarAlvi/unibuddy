@@ -14,11 +14,15 @@
       </div>
 
       {% if google_oauth_configured %}
-        <div class="d-grid mb-3">
-          <a href="{% provider_login_url 'google' %}" class="btn btn-primary py-2">
+        <form method="post" action="{% provider_login_url 'google' %}" class="mb-3">
+          {% csrf_token %}
+          {% if redirect_field_value %}
+            <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />
+          {% endif %}
+          <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
             Continue with Google
-          </a>
-        </div>
+          </button>
+        </form>
         <div class="text-center text-muted small mb-3">or continue with email</div>
       {% endif %}
 
@@ -45,7 +49,7 @@
         {% endif %}
 
         <div class="d-grid mt-4">
-          <button type="submit" class="btn btn-primary py-2 fw-semibold">Log In</button>
+          <button type="submit" class="btn btn-outline-primary py-2 fw-semibold">Log In</button>
         </div>
       </form>
     </div>
