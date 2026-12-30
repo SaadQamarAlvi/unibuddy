@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="mb-0">UniBuddy Admin Panel</h2>
+      <small class="text-muted">
+        Role: {% if is_creator %}Creator / Superuser{% else %}Staff / Moderator{% endif %}
+      </small>
+    </div>
+    {% if is_creator %}
+      <a href="/admin/" class="btn btn-dark btn-sm">Open Django Admin</a>
+    {% endif %}
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <div class="card p-3">
+        <div class="text-muted small">Total Users</div>
+        <div class="fs-3 fw-bold">{{ total_users }}</div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card p-3">
+        <div class="text-muted small">Staff / Admin Accounts</div>
+        <div class="fs-3 fw-bold">{{ staff_count }}</div>
+      </div>
+    </div>
+  </div>
+
+  <h5>Recent Users</h5>
+  <table class="table table-sm table-striped mb-4">
+    <thead>
+      <tr>
+        <th>Email / Username</th>
+        <th>Staff</th>
+        <th>Superuser</th>
+        <th>Joined</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in recent_users %}
+      <tr>
+        <td>{{ u.email|default:u.username }}</td>
+        <td>{{ u.is_staff|yesno:"Yes,No" }}</td>
+        <td>{{ u.is_superuser|yesno:"Yes,No" }}</td>
+        <td>{{ u.date_joined|date:"M d, Y" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h5>Content Moderation (Lost & Found)</h5>
+  <table class="table table-sm table-striped">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Author</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in recent_items %}
+      <tr>
+        <td>{{ item.title }}</td>
+        <td>{{ item.author }}</td>
+        <td>{{ item.status }}</td>
+        <td class="d-flex gap-2">
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="toggle_resolve">
+            <input type="hidden" name="item_id" value="{{ item.pk }}">
+            <button class="btn btn-outline-primary btn-sm" type="submit">Toggle Status</button>
+          </form>
+          {% if is_creator %}
+          <form method="post" onsubmit="return confirm('Delete this item?');">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="delete_item">
+            <input type="hidden" name="item_id" value="{{ item.pk }}">
+            <button class="btn btn-outline-danger btn-sm" type="submit">Delete</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" class="text-muted">No items yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -39,7 +39,13 @@ class Department(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            base = self.university.short_code or "uni"
+            short_code = ""
+            if self.university_id:
+                try:
+                    short_code = self.university.short_code or ""
+                except University.DoesNotExist:
+                    short_code = ""
+            base = short_code or "uni"
             self.slug = slugify(f"{base}-{self.name}")
         super().save(*args, **kwargs)
 
@@ -66,7 +72,14 @@ class Category(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(f"{self.section}-{self.name}")
+            base_slug = slugify(f"{self.section}-{self.name}") or f"{slugify(self.section)}-item"
+            candidate = base_slug[:120]
+            counter = 2
+            while Category.objects.filter(slug=candidate).exclude(pk=self.pk).exists():
+                suffix = f"-{counter}"
+                candidate = f"{base_slug[: 120 - len(suffix)]}{suffix}"
+                counter += 1
+            self.slug = candidate
         super().save(*args, **kwargs)
 
     def __str__(self):

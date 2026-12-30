@@ -112,6 +112,12 @@
       background-color: var(--ub-hover) !important;
     }
 
+    .ub-admin-link {
+      background-color: var(--ub-primary-soft) !important;
+      color: var(--ub-primary-hover) !important;
+      font-weight: 600 !important;
+    }
+
     .ub-card,
     .ub-empty-state {
       background-color: var(--ub-surface) !important;
@@ -222,6 +228,11 @@
         </a>
 
         {% if user.is_authenticated %}
+          {% if user.is_superuser %}
+            <a href="{% url 'core:staff_panel' %}" class="btn btn-primary btn-sm d-none d-md-inline-flex">
+              Admin Dashboard
+            </a>
+          {% endif %}
           <a href="{% url 'accounts:profile_settings' %}" class="btn btn-outline-secondary btn-sm">
             {{ user.get_display_name }}
           </a>
@@ -245,6 +256,9 @@
     <div class="offcanvas-body">
       <nav class="nav flex-column gap-1">
         <a class="nav-link" href="{% url 'core:dashboard' %}">Dashboard</a>
+        {% if user.is_authenticated and user.is_superuser %}
+          <a class="nav-link ub-admin-link" href="{% url 'core:staff_panel' %}">Admin Dashboard</a>
+        {% endif %}
         <a class="nav-link" href="{% url 'core:section_placeholder' 'lost-found' %}">Lost & Found {% if not user.is_authenticated %}🔒{% endif %}</a>
         <a class="nav-link" href="{% url 'core:section_placeholder' 'study-materials' %}">Study Materials & Past Papers {% if not user.is_authenticated %}🔒{% endif %}</a>
         <a class="nav-link" href="{% url 'core:section_placeholder' 'events-news' %}">University Events & News {% if not user.is_authenticated %}🔒{% endif %}</a>
@@ -262,6 +276,9 @@
       <aside class="col-lg-2 d-none d-lg-block ub-sidebar py-3 px-2">
         <nav class="nav flex-column gap-1">
           <a class="nav-link" href="{% url 'core:dashboard' %}">Dashboard</a>
+          {% if user.is_authenticated and user.is_superuser %}
+            <a class="nav-link ub-admin-link" href="{% url 'core:staff_panel' %}">Admin Dashboard</a>
+          {% endif %}
           <div class="text-uppercase text-muted fw-semibold px-3 mt-3 mb-1" style="font-size: 0.7rem; letter-spacing: 0.06em;">
             Sections
           </div>

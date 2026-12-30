@@ -1,11 +1,23 @@
+from django.contrib.auth import get_user_model
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.db.models import Q
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
 from apps.academics.models import StudyResource
 from apps.events.models import CampusEvent
 from apps.lost_found.models import LostItem
 from apps.opportunities.models import Opportunity
+
+User = get_user_model()
+
+
+def _is_staff_operator(user):
+    role = getattr(user, "role", "")
+    return user.is_authenticated and (
+        user.is_superuser or user.is_staff or role in {"ADMIN", "MODERATOR"}
+    )
 
 
 def _dashboard_context(request):
@@ -110,3 +122,34 @@ def section_placeholder(request, section_slug):
             "target_phase": "Upcoming",
         },
     )
+
+
+@login_required
+def staff_panel(request):
+    if not _is_staff_operator(request.user):
+        raise PermissionDenied("Staff or creator privileges required.")
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+        item_id = request.POST.get("item_id")
+        if action == "toggle_resolve" and item_id:
+            item = get_object_or_404(LostItem, pk=item_id)
+            item.status = (
+                LostItem.Status.RESOLVED
+                if item.status != LostItem.Status.RESOLVED
+                else LostItem.Status.ACTIVE
+            )
+            item.save(update_fields=["status"])
+        elif action == "delete_item" and item_id and request.user.is_superuser:
+            get_object_or_404(LostItem, pk=item_id).delete()
+        return redirect("core:staff_panel")
+
+    context = {
+        "page_title": "UniBuddy — Admin Panel",
+        "total_users": User.objects.count(),
+        "staff_count": User.objects.filter(is_staff=True).count(),
+        "recent_users": User.objects.order_by("-date_joined")[:10],
+        "recent_items": LostItem.objects.select_related("author").order_by("-created_at")[:15],
+        "is_creator": request.user.is_superuser,
+    }
+    return render(request, "core/staff_panel.html", context)

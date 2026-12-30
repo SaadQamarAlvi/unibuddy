@@ -1,14 +1,18 @@
 import hashlib
 import secrets
 from datetime import timedelta
+from typing import TYPE_CHECKING, cast
 
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
 from django.utils import timezone
 
+if TYPE_CHECKING:
+    pass
 
-class UserManager(BaseUserManager):
+
+class UserManager(BaseUserManager["User"]):
     use_in_migrations = True
 
     def _create_user(self, email, password, **extra_fields):
@@ -80,7 +84,7 @@ class User(AbstractUser):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-    objects = UserManager()
+    objects = cast(UserManager["User"], UserManager())  # type: ignore[assignment]
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
@@ -94,7 +98,11 @@ class User(AbstractUser):
         return self.email.split("@")[0]
 
     def __str__(self):
-        return f"{self.get_display_name()} ({self.get_role_display()})"
+        try:
+            role_label = self.Role(self.role).label
+        except ValueError:
+            role_label = self.role
+        return f"{self.get_display_name()} ({role_label})"
 
 
 class PhoneOTP(models.Model):
@@ -144,6 +152,68 @@ class PhoneOTP(models.Model):
             return False
         self.attempts += 1
         matched = secrets.compare_digest(self.code_hash, self.hash_code(code))
+        if matched:
+            self.is_used = True
+            self.save(update_fields=["attempts", "is_used"])
+            return True
+        self.save(update_fields=["attempts"])
+        return False
+
+
+class EmailOTP(models.Model):
+    MAX_ATTEMPTS = 5
+    TTL_MINUTES = 10
+    RESEND_COOLDOWN_SECONDS = 60
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="email_otps",
+    )
+    email = models.EmailField(db_index=True)
+    code_hash = models.CharField(max_length=64)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    is_used = models.BooleanField(default=False)
+    expires_at = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    @staticmethod
+    def hash_code(code: str) -> str:
+        salted = f"{settings.SECRET_KEY}:{code}".encode("utf-8")
+        return hashlib.sha256(salted).hexdigest()
+
+    @classmethod
+    def issue_for_user(cls, user, email: str | None = None):
+        target_email = (email or user.email or "").strip().lower()
+        now = timezone.now()
+        code = f"{secrets.randbelow(1_000_000):06d}"
+        cls.objects.filter(user=user, is_used=False).update(is_used=True)
+        otp = cls.objects.create(
+            user=user,
+            email=target_email,
+            code_hash=cls.hash_code(code),
+            expires_at=now + timedelta(minutes=cls.TTL_MINUTES),
+        )
+        return otp, code
+
+    @property
+    def is_expired(self) -> bool:
+        return timezone.now() >= self.expires_at
+
+    def can_resend(self) -> bool:
+        return timezone.now() >= self.created_at + timedelta(
+            seconds=self.RESEND_COOLDOWN_SECONDS
+        )
+
+    def verify_code(self, code: str) -> bool:
+        cleaned = (code or "").strip()
+        if self.is_used or self.is_expired or self.attempts >= self.MAX_ATTEMPTS:
+            return False
+        self.attempts += 1
+        matched = secrets.compare_digest(self.code_hash, self.hash_code(cleaned))
         if matched:
             self.is_used = True
             self.save(update_fields=["attempts", "is_used"])

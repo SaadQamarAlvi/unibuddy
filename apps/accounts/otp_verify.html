@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 460px;">
+  <div class="ub-card p-4">
+    <span class="ub-pill-badge mb-2 d-inline-block">Email Verification</span>
+    <h1 class="h4 fw-bold mb-2">Enter the OTP sent to your email</h1>
+    <p class="text-muted small mb-4">
+      We sent a 6-digit verification code to <strong>{{ target_email }}</strong>.
+      It expires in {{ ttl_minutes }} minutes.
+    </p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="mb-3">
+        <label for="otpCodeInput" class="form-label fw-medium small">6-Digit OTP</label>
+        <input
+          id="otpCodeInput"
+          type="text"
+          name="code"
+          inputmode="numeric"
+          pattern="[0-9]{6}"
+          maxlength="6"
+          autocomplete="one-time-code"
+          class="form-control form-control-lg text-center fw-bold"
+          style="letter-spacing: 0.35em;"
+          placeholder="000000"
+          required
+          autofocus
+        />
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+        Verify & Continue to Dashboard
+      </button>
+    </form>
+
+    <div class="d-flex align-items-center justify-content-between mt-4 pt-3 border-top">
+      <form method="post" action="{% url 'accounts:email_otp_resend' %}" class="m-0">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-secondary btn-sm">Resend OTP</button>
+      </form>
+
+      <form method="post" action="{% url 'account_logout' %}" class="m-0">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-link btn-sm text-danger text-decoration-none p-0">
+          Sign out
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
